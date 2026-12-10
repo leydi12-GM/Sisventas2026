@@ -16,71 +16,29 @@ class App
         // =================================================================
         $segments = $this->parseUrl();   // ej: ['tienda','productos','edit',5]
         
-        if (!empty($segments[0]) && strtolower($segments[0]) === 'logout') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'salir';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->salir();
-            exit;
-        }
-        if (!empty($segments[0]) && ($segments[0]) === 'recuperar') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'recuperar';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->recuperar();
-            exit;
-        }
-        if (!empty($segments[0]) && ($segments[0]) === 'resetPassword') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'resetPassword';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->resetPassword();
-            exit;
-        }
-        if (!empty($segments[0]) && ($segments[0]) === 'enviarRecuperacion') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'enviarRecuperacion';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->enviarRecuperacion();
-            exit;
-        }
-        if (!empty($segments[0]) && strtolower($segments[0]) === 'restablecer') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'restablecer';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->restablecer();
-            exit;
-        }
-        if (!empty($segments[0]) && ($segments[0]) === 'guardarNuevaPassword') {
-            $this->module     = 'Auth';
-            $this->controller = 'LoginController';
-            $this->method     = 'guardarNuevaPassword';
-            require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
-            // Ejecuta y termina
-            $class = "App\\Controllers\\Auth\\LoginController";
-            $controller = new $class();
-            $controller->guardarNuevaPassword();
-            exit;
+        $authRoutes = [
+            'logout'               => 'salir',
+            'recuperar'            => 'recuperar',
+            'enviarrecuperacion'   => 'enviarRecuperacion',
+            'verificarcodigo'      => 'verificarCodigo',
+            'validarcodigo'        => 'validarCodigo',
+            'restablecer'          => 'restablecer',
+            'reestablecer'         => 'restablecer',
+            'guardarnuevapassword' => 'guardarNuevaPassword',
+            'resetpassword'        => 'resetPassword',
+        ];
+        if (!empty($segments[0])) {
+            $firstSegment = strtolower($segments[0]);
+            if (isset($authRoutes[$firstSegment])) {
+                $this->module     = 'Auth';
+                $this->controller = 'LoginController';
+                $this->method     = $authRoutes[$firstSegment];
+                require_once __DIR__ . "/../app/controllers/Auth/LoginController.php";
+                $class = "App\\Controllers\\Auth\\LoginController";
+                $controller = new $class();
+                $controller->{$this->method}();
+                exit;
+            }
         }
 
 
@@ -111,13 +69,20 @@ class App
         }
 
         /* ---------- 2. Controlador ---------- */
+        $useRootController = false;
         if (!empty($segments[0])) {
             $ctrlName = ucfirst($segments[0]) . 'Controller';
             //$ctrlName = ucfirst(strtolower($segments[0])) . 'Controller';
             $ctrlFile = __DIR__ . "/../app/controllers/{$this->module}/{$ctrlName}.php";
+            $rootCtrlFile = __DIR__ . "/../app/controllers/{$ctrlName}.php";
             if (file_exists($ctrlFile)) {
                 $this->controller = $ctrlName;
                 require_once $ctrlFile;
+                array_shift($segments);
+            } elseif (file_exists($rootCtrlFile)) {
+                $this->controller = $ctrlName;
+                $useRootController = true;
+                require_once $rootCtrlFile;
                 array_shift($segments);
             } else {
                 return $this->render404("Controlador no encontrado");
@@ -129,7 +94,9 @@ class App
         }
 
         /* ---------- 3. Instancia ---------- */
-        $class = "App\\Controllers\\{$this->module}\\{$this->controller}";
+        $class = $useRootController
+            ? "App\\Controllers\\{$this->controller}"
+            : "App\\Controllers\\{$this->module}\\{$this->controller}";
         if (!class_exists($class)) {
             return $this->render404("Clase {$class} no existe");
         }

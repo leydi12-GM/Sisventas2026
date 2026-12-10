@@ -21,7 +21,18 @@ class Controller
         Auth::start();
         
         // Rutas públicas exactas (login, recuperación, etc.)
-        $allowedNoAuth = ['logout', 'login', 'login/acceder', 'recuperar', 'reestablecer']; 
+        $allowedNoAuth = [
+            'logout',
+            'login',
+            'login/acceder',
+            'recuperar',
+            'enviarRecuperacion',
+            'verificarCodigo',
+            'validarCodigo',
+            'restablecer',
+            'reestablecer',
+            'guardarNuevaPassword',
+        ]; 
 
         $current = $_GET['url'] ?? '';
 

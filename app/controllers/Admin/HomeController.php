@@ -2,32 +2,42 @@
 
 namespace App\Controllers\Admin;
 
+include_once __DIR__ . '/../../models/Admin/Productos.php';
+include_once __DIR__ . '/../../models/Admin/Usuarios.php';
+include_once __DIR__ . '/../../models/Admin/Ventas.php';
+
 use Core\Controller;
-use Core\Model;
-use PDO;
+use App\Models\Admin\Productos;
+use App\Models\Admin\Usuarios;
+use App\Models\Admin\Ventas;
 
 class HomeController extends Controller
 {
+    protected $productosModel;
+    protected $usuariosModel;
+    protected $ventasModel;
+
     public function __construct()
     {
         parent::__construct();
-
+        $this->productosModel = new Productos();
+        $this->usuariosModel  = new Usuarios();
+        $this->ventasModel    = new Ventas();
     }
 
     public function index()
     {
-        $db = (new Model())->getDB();
-        // 1. Periodo actual
-        /*$periodo = $db->query("SELECT nombre FROM sigi_periodo_academico ORDER BY fecha_inicio DESC LIMIT 1")
-            ->fetchColumn();
-        $docentes = $db->query("SELECT COUNT(*) FROM sigi_usuarios WHERE id_rol IN (SELECT id FROM sigi_roles WHERE nombre LIKE '%DOCENTE%')")->fetchColumn();
-*/
+        $totalProductos = $this->productosModel->contar();
+        $totalClientes  = $this->usuariosModel->contarClientes();
+        $totalVentas    = $this->ventasModel->contar();
+
         $this->view('admin/index', [
-            //'periodo'   => $periodo,
-            //'docentes'  => $docentes,
-            'isAdmin'  => true,
-            'pageTitle' => 'Sistema de Administración',
-            'module'    => 'admin'
+            'totalProductos' => $totalProductos,
+            'totalClientes'  => $totalClientes,
+            'totalVentas'    => $totalVentas,
+            'isAdmin'        => true,
+            'pageTitle'      => 'Sistema de Administración',
+            'module'         => 'admin'
         ]);
     }
 }

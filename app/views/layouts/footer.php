@@ -299,6 +299,81 @@ endif; ?>
 </script>
 
 
+<?php if (isset($isTienda) && $isTienda === true): ?>
+<div id="sigiCarritoToast" class="alert d-none shadow" role="alert"
+    style="position: fixed; top: 80px; right: 20px; z-index: 1060; min-width: 270px; max-width: 360px;">
+</div>
+
+<script>
+    (function() {
+        let toastTimer = null;
+        const toastEl = document.getElementById('sigiCarritoToast');
+
+        function mostrarAvisoCarrito(mensaje, esError) {
+            if (!toastEl) return;
+            toastEl.className = 'alert shadow ' + (esError ? 'alert-danger' : 'alert-success');
+            toastEl.textContent = mensaje;
+            toastEl.classList.remove('d-none');
+
+            if (toastTimer) clearTimeout(toastTimer);
+            toastTimer = setTimeout(function() {
+                toastEl.classList.add('d-none');
+            }, 2600);
+        }
+
+        function actualizarBadgeCarrito(total) {
+            const badge = document.getElementById('carrito-badge');
+            if (badge && typeof total !== 'undefined') {
+                badge.textContent = total;
+            }
+        }
+
+        function agregarProductoAlCarrito(productoId, cantidad) {
+            const body = new URLSearchParams();
+            body.append('producto_id', String(productoId));
+            body.append('cantidad', String(cantidad || 1));
+
+            fetch('<?= BASE_URL ?>/tienda/carrito/agregar', {
+                method: 'POST',
+                headers: {
+                    'Accept': 'application/json',
+                    'Content-Type': 'application/x-www-form-urlencoded; charset=UTF-8',
+                    'X-Requested-With': 'XMLHttpRequest'
+                },
+                body: body.toString()
+            })
+            .then(function(res) {
+                return res.json();
+            })
+            .then(function(data) {
+                actualizarBadgeCarrito(data.total_items);
+                if (data.ok) {
+                    mostrarAvisoCarrito(data.message || 'Producto agregado al carrito', false);
+                } else {
+                    mostrarAvisoCarrito(data.message || 'No se pudo agregar al carrito', true);
+                }
+            })
+            .catch(function() {
+                mostrarAvisoCarrito('Error al comunicarse con el servidor.', true);
+            });
+        }
+
+        window.SIGI_CARRITO = {
+            agregar: agregarProductoAlCarrito
+        };
+
+        document.addEventListener('click', function(e) {
+            const btn = e.target.closest('.js-agregar-carrito');
+            if (!btn) return;
+            const prodId = parseInt(btn.dataset.id || '0', 10) || 0;
+            if (prodId > 0) {
+                agregarProductoAlCarrito(prodId, 1);
+            }
+        });
+    })();
+</script>
+<?php endif; ?>
+
 </body>
 
 </html>

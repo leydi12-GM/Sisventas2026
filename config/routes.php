@@ -3,14 +3,33 @@ return [
 
 
   // Auth
-  'login'           => 'Auth/LoginController@index',     // Formulario
-  'login/acceder'   => 'Auth/LoginController@acceder',   // POST credenciales
-  'logout'          => 'Auth/LoginController@salir',     // Cerrar sesión
-  'recuperar'       => 'Auth/LoginController@recuperar',     // Cerrar sesión
-  'reestablecer'    => 'Auth/LoginController@reestablecer',     // Cerrar sesión
+  'login'                 => 'Auth/LoginController@index',                // Formulario
+  'login/acceder'         => 'Auth/LoginController@acceder',              // POST credenciales
+  'logout'                => 'Auth/LoginController@salir',                // Cerrar sesión
+  'recuperar'             => 'Auth/LoginController@recuperar',            // Paso 1: solicitar correo
+  'enviarRecuperacion'    => 'Auth/LoginController@enviarRecuperacion',   // Paso 1 POST: generar y enviar código
+  'verificarCodigo'       => 'Auth/LoginController@verificarCodigo',      // Paso 2: ingresar código
+  'validarCodigo'         => 'Auth/LoginController@validarCodigo',        // Paso 2 POST: validar código
+  'restablecer'           => 'Auth/LoginController@restablecer',          // Paso 3: nueva contraseña
+  'reestablecer'          => 'Auth/LoginController@restablecer',          // Alias Paso 3
+  'guardarNuevaPassword'  => 'Auth/LoginController@guardarNuevaPassword', // Paso 3 POST: guardar contraseña
   /* Dashboard principal */
-  'intranet'        => 'Intranet/HomeController@index',
-  'tienda/productos'          => 'Tienda/HomeController@index',
+  'intranet'               => 'Intranet/HomeController@index',
+  'tienda/productos'             => 'Tienda/ProductosController@index',
+  'tienda/productos/ver/{id}'    => 'Tienda/ProductosController@ver',
+  'tienda/productos/nuevo'       => 'Tienda/ProductosController@nuevo',
+  'tienda/carrito'               => 'Tienda/CarritoController@index',
+  'tienda/carrito/agregar'       => 'Tienda/CarritoController@agregar',
+  'tienda/carrito/actualizar'    => 'Tienda/CarritoController@actualizar',
+  'tienda/carrito/eliminar/{id}' => 'Tienda/CarritoController@eliminar',
+  'tienda/carrito/vaciar'        => 'Tienda/CarritoController@vaciar',
+  'tienda/carrito/finalizar'     => 'Tienda/CarritoController@finalizar',
+  'tienda/carrito/exito'         => 'Tienda/CarritoController@exito',
+  'tienda/recibo'                => 'Tienda/ReciboController@index',
+  'perfil'                 => 'PerfilController@index',
+  'perfil/actualizar'      => 'PerfilController@actualizar',
+  'admin/usuarios/historial'     => 'Admin/UsuariosController@historial',
+  'admin/usuarios/restaurar/{id}' => 'Admin/UsuariosController@restaurar',
 
   /* … resto de rutas … */
   'set-contexto'    => 'Auth/ContextoController@set',

@@ -4,17 +4,22 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Login - SIGI</title>
+  <title>Restablecer contraseña - SIGI</title>
   <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
   <?php
-  if ($datosSistema['favicon'] != '') {
+  $datosSistema = isset($datosSistema) && is_array($datosSistema) ? $datosSistema : [];
+  if (!empty($datosSistema['favicon'])) {
     $ruta_favicon = BASE_URL . '/images/' . $datosSistema['favicon'];
   } else {
     $ruta_favicon = BASE_URL . '/img/favicon.ico';
   }
+  $ruta_logo = !empty($datosSistema['logo'])
+    ? BASE_URL . '/images/' . $datosSistema['logo']
+    : BASE_URL . '/img/logo_completo.png';
+  $bgColor = !empty($datosSistema['color_correo']) ? $datosSistema['color_correo'] : '#062758';
   ?>
-  <link rel="icon" type="image/x-icon" href="<?= $ruta_favicon ?>">
+  <link rel="icon" type="image/x-icon" href="<?= htmlspecialchars($ruta_favicon) ?>">
   <style>
     body {
 
@@ -41,21 +46,15 @@
 
 ?>
 
-<body style="background-color: <?= $datosSistema['color_correo'] ?>;">
+<body style="background-color: <?= htmlspecialchars($bgColor) ?>;">
   <div class="container d-flex align-items-center justify-content-center login-container">
     <div class="col-md-6 col-lg-6">
       <div class="card p-4">
         <div class="text-center">
-          <?php
-          if ($datosSistema['logo'] != '') {
-            $ruta_logo = BASE_URL . '/images/' . $datosSistema['logo'];
-          } else {
-            $ruta_logo = BASE_URL . '/img/logo_completo.png';
-          }
-          ?>
-          <img src="<?= $ruta_logo ?>" alt="Logo SIGI" class="logo">
-          <h4 class="mb-2">SIGI</h4>
+          <img src="<?= htmlspecialchars($ruta_logo) ?>" alt="Logo SIGI" class="logo">
+          <h4 class="mb-2"><?= htmlspecialchars($datosSistema['nombre_corto'] ?? 'SIGI') ?></h4>
           <p class="text-muted mb-4">Sistema Integrado de Gestión Institucional</p>
+          <p>Crear nueva contraseña</p>
         </div>
         <?php if (!empty($_SESSION['flash_success'])): ?>
           <div class="alert alert-success alert-dismissible">
@@ -77,12 +76,10 @@
           <?php unset($_SESSION['flash_error']); ?>
         <?php endif; ?>
         <form action="<?= BASE_URL ?>/guardarNuevaPassword" method="post">
-          <input type="hidden" name="token" value="<?= htmlspecialchars($token) ?>">
-          <input type="hidden" name="data" value="<?= htmlspecialchars($data) ?>">
           <div class="form-group">
-            <label for="password">Contraseña</label>
+            <label for="password">Nueva contraseña</label>
             <div class="input-group">
-              <input type="password" name="password" id="password" class="form-control" placeholder="Ingrese su nueva Contraseña" required>
+              <input type="password" name="password" id="password" class="form-control" placeholder="Ingrese su nueva contraseña" required autofocus>
               <div class="input-group-append">
                 <span class="input-group-text" id="togglePassword" style="cursor: pointer;">
                   <i class="fas fa-eye"></i>
@@ -91,9 +88,9 @@
             </div>
           </div>
           <div class="form-group">
-            <label for="password_confirm">Confirmar contraseña</label>
+            <label for="password_confirm">Confirmar nueva contraseña</label>
             <div class="input-group">
-              <input type="password" name="password_confirm" id="password_confirm" class="form-control" placeholder="Repita su contraseña" required>
+              <input type="password" name="password_confirm" id="password_confirm" class="form-control" placeholder="Repita su nueva contraseña" required>
               <div class="input-group-append">
                 <span class="input-group-text" id="togglePasswordConfirm" style="cursor: pointer;">
                   <i class="fas fa-eye"></i>
@@ -102,6 +99,7 @@
             </div>
           </div>
           <button type="submit" class="btn btn-primary btn-block">Guardar</button>
+          <a href="<?= BASE_URL ?>/login" class="btn btn-link btn-block">Cancelar</a>
         </form>
       </div>
     </div>

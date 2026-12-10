@@ -18,25 +18,80 @@ class Productos extends Model{
         ];
 
         $preparado = self::$db->prepare($sql); // se prepara la consulta 
-        return $preparado->execute($params); // se ejecuta la consulta con los parametros
-
-
+        if ($preparado->execute($params)) {
+            return (int) self::$db->lastInsertId();
+        }
+        return false;
     }
     public function buscar(){ // BUSCAR SERA PARA BUSCAR TODOS LOS PRODUCTOS DE LA BASE DE DATOS Y MOSTRARLOS EN LA VISTA DE LISTA DE PRODUCTOS
         // Lógica para ver lista de productos
-        $sql = "SELECT p.*, c.nombre AS categoria_nombre FROM {$this->table} p INNER JOIN categorias c ON p.categoria_id = c.id ORDER BY p.id ASC"; // consulta SQL para obtener todos los productos y su categoria
+        $sql = "SELECT p.*, c.nombre AS categoria_nombre, ip.url_imagen
+                FROM {$this->table} p
+                INNER JOIN categorias c ON p.categoria_id = c.id
+                LEFT JOIN imagenes_producto ip ON p.id = ip.producto_id AND ip.es_principal = 1
+                ORDER BY p.id ASC"; // consulta SQL para obtener todos los productos y su categoria
         $preparado = self::$db->prepare($sql);//prepara la consulta
         $preparado->execute();//ejecuta la consulta
         return $preparado->fetchAll(PDO::FETCH_ASSOC);//reordena los resultados // el fetchAll es para obtener todos los resultados de la consulta y devolverlos como un array asociativo.
-
-        
     }
     public function ver(Int $id){
         $params = [':id' => $id];
-        $sql = "SELECT * FROM {$this->table} WHERE id=:id";
+        $sql = "SELECT p.*, ip.url_imagen
+                FROM {$this->table} p
+                LEFT JOIN imagenes_producto ip ON p.id = ip.producto_id AND ip.es_principal = 1
+                WHERE p.id = :id
+                LIMIT 1";
         $preparado = self::$db->prepare($sql);
         $preparado->execute($params);
         return $preparado->fetch(PDO::FETCH_ASSOC); // fetch(PDO::FETCH_ASSOC) devuelve un solo registro como un array asociativo.
+    }
+
+    public function obtenerImagenPrincipal(int $productoId)
+    {
+        $sql = "SELECT id, producto_id, url_imagen, es_principal
+                FROM imagenes_producto
+                WHERE producto_id = :producto_id AND es_principal = 1
+                LIMIT 1";
+        $preparado = self::$db->prepare($sql);
+        $preparado->execute([':producto_id' => $productoId]);
+        return $preparado->fetch(PDO::FETCH_ASSOC);
+    }
+
+    public function obtenerImagenesProducto(int $productoId): array
+    {
+        $sql = "SELECT id, producto_id, url_imagen, es_principal
+                FROM imagenes_producto
+                WHERE producto_id = :producto_id";
+        $preparado = self::$db->prepare($sql);
+        $preparado->execute([':producto_id' => $productoId]);
+        return $preparado->fetchAll(PDO::FETCH_ASSOC);
+    }
+
+    public function guardarImagenPrincipal(int $productoId, string $urlImagen): bool
+    {
+        $actual = $this->obtenerImagenPrincipal($productoId);
+        if ($actual) {
+            $sql = "UPDATE imagenes_producto
+                    SET url_imagen = :url_imagen, es_principal = 1
+                    WHERE id = :id";
+            $preparado = self::$db->prepare($sql);
+            return $preparado->execute([
+                ':url_imagen' => $urlImagen,
+                ':id'         => (int) $actual['id']
+            ]);
+        }
+
+        $sqlReset = "UPDATE imagenes_producto SET es_principal = 0 WHERE producto_id = :producto_id";
+        $stmtReset = self::$db->prepare($sqlReset);
+        $stmtReset->execute([':producto_id' => $productoId]);
+
+        $sql = "INSERT INTO imagenes_producto (producto_id, url_imagen, es_principal)
+                VALUES (:producto_id, :url_imagen, 1)";
+        $preparado = self::$db->prepare($sql);
+        return $preparado->execute([
+            ':producto_id' => $productoId,
+            ':url_imagen'  => $urlImagen
+        ]);
     }
 
     public function actualizar($data){
@@ -58,11 +113,20 @@ class Productos extends Model{
         
     }
     public function eliminar($id){
+        $stmtImg = self::$db->prepare("DELETE FROM imagenes_producto WHERE producto_id = :id");
+        $stmtImg->execute([':id' => (int) $id]);
+
         $sql = "DELETE FROM {$this->table} WHERE id=:id";
-        $params = [':id' => $id];
+        $params = [':id' => (int) $id];
         $preparado = self::$db->prepare($sql);
         return $preparado->execute($params);
-        
+    }
+
+    public function contar(){
+        $sql = "SELECT COUNT(*) FROM {$this->table}";
+        $preparado = self::$db->prepare($sql);
+        $preparado->execute();
+        return (int) $preparado->fetchColumn();
     }
     
     

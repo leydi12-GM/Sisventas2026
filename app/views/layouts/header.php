@@ -1,13 +1,28 @@
 <?php
 
 use Core\Auth;
+use App\Helpers\PerfilHelper;
+
+include_once __DIR__ . '/../helpers/PerfilHelper.php';
 
 Auth::start();
 $logueado = Auth::user() !== null;
+$avatarUsuarioUrl = BASE_URL . '/img/user.png';
+$cantidadCarrito = 0;
+
+if (!empty($_SESSION['carrito']) && is_array($_SESSION['carrito'])) {
+  foreach ($_SESSION['carrito'] as $itemCarrito) {
+    $cantidadCarrito += (int) ($itemCarrito['cantidad'] ?? 0);
+  }
+}
 
 if ($logueado):
   $db = (new \Core\Model())->getDB();
   $userLogin = $_SESSION['user_id'] ?? null;
+  $fotoPerfilHeader = PerfilHelper::obtenerUrlFoto((int) $userLogin);
+  if ($fotoPerfilHeader) {
+    $avatarUsuarioUrl = $fotoPerfilHeader;
+  }
   // Definir el id de admin en una variable por claridad
   $rolAdmin = 1;
   $rolActual = $_SESSION['rol_actual'] ?? null;
@@ -29,6 +44,7 @@ endif;
 
   <!-- Si usas Responsive de DataTables, descomenta estas dos líneas -->
   <link rel="stylesheet" href="https://cdn.datatables.net/responsive/2.5.0/css/responsive.bootstrap4.min.css">
+  <link href="<?= BASE_URL ?>/assets/css/custom-sigi.css" rel="stylesheet" type="text/css" />
 
 
   <?php
@@ -41,16 +57,16 @@ endif;
   <link rel="icon" type="image/x-icon" href="<?= $ruta_favicon; ?>">
 </head>
 
-<body data-sidebar="light">
+<body data-sidebar="light" class="<?= (!empty($isTienda) && strpos($_SERVER['REQUEST_URI'] ?? '', '/perfil') === false) ? 'sigi-body-tienda' : '' ?>">
   <div id="layout-wrapper">
     <!-- SIEMPRE muestra el header y logo -->
     <?php if ($logueado && isset($isAdmin) && $isAdmin === true): ?>
       <header id="page-topbar">
         <div class="navbar-header">
           <div class="navbar-brand-box d-flex align-items-left">
-            <a href="<?= BASE_URL . '/' . $_SESSION['modulo_vista']; ?>" class="logo">
+            <a href="<?= BASE_URL . '/' . (($_SESSION['modulo_vista'] ?? 'admin') === 'perfil' ? 'admin' : ($_SESSION['modulo_vista'] ?? 'admin')); ?>" class="logo">
               <?php
-              if ($_SESSION['logo'] != '') {
+              if (!empty($_SESSION['logo'])) {
                 $ruta_logo = BASE_URL . '/images/' . $_SESSION['logo'];
               } else {
                 $ruta_logo = BASE_URL . '/img/logo_completo.png';
@@ -69,18 +85,19 @@ endif;
               <button type="button" class="btn header-item waves-effect waves-light"
                 data-toggle="dropdown" aria-haspopup="true" aria-expanded="false">
                 <img class="rounded-circle header-profile-user"
-                  src="<?= BASE_URL ?>/img/user.png"
-                  alt="Header Avatar">
-                <span class="d-none d-sm-inline-block ml-1"><?= $_SESSION['sigi_user_name'] ?? 'Usuario' ?></span>
+                  src="<?= htmlspecialchars($avatarUsuarioUrl, ENT_QUOTES, 'UTF-8') ?>"
+                  alt="Header Avatar"
+                  style="width: 28px; height: 28px; border-radius: 50%; object-fit: cover;">
+                <span class="d-none d-sm-inline-block ml-1"><?= htmlspecialchars($_SESSION['user_name'] ?? $_SESSION['sigi_user_name'] ?? 'Usuario', ENT_QUOTES, 'UTF-8') ?></span>
                 <i class="mdi mdi-chevron-down d-none d-sm-inline-block"></i>
               </button>
               <div class="dropdown-menu dropdown-menu-right">
                 <a class="dropdown-item d-flex align-items-center justify-content-between"
                   href="<?= BASE_URL ?>/perfil">
-                  <span>Mi perfil</span>
+                  <span>Mi Perfil</span>
                 </a>
                 <a class="dropdown-item d-flex align-items-center justify-content-between"
-                  href="<?= BASE_URL ?>/resetPassword?data=<?= base64_encode($_SESSION['sigi_user_id']) ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>">
+                  href="<?= BASE_URL ?>/resetPassword?data=<?= base64_encode((string) ($_SESSION['user_id'] ?? '')) ?>&back=<?= urlencode($_SERVER['REQUEST_URI']) ?>">
                   <span>Cambiar contraseña</span>
                 </a>
                 <a class="dropdown-item d-flex align-items-center justify-content-between text-danger"
@@ -111,17 +128,23 @@ endif;
 
           </div>
           <div class="d-flex align-items-center col-6">
-            <div class="input-group">
-              <input type="text" class="form-control" placeholder="Buscar...">
-              <div class="input-group-append">
-                <button class="btn btn-outline-info" type="button">
-                  <i class="mdi mdi-magnify"></i>
-                </button>
+            <form action="<?= BASE_URL ?>/tienda" method="get" class="w-100">
+              <div class="input-group">
+                <input type="text" name="buscar" class="form-control" placeholder="Buscar productos o categorías..." value="<?= htmlspecialchars($_GET['buscar'] ?? '') ?>">
+                <div class="input-group-append">
+                  <button class="btn btn-outline-info" type="submit">
+                    <i class="mdi mdi-magnify"></i>
+                  </button>
+                </div>
               </div>
-            </div>
+            </form>
           </div>
           <div class="d-flex align-items-center">
-
+            <a href="<?= BASE_URL ?>/tienda/carrito" class="btn btn-outline-primary position-relative d-flex align-items-center" title="Ver carrito de compras">
+              <i class="fas fa-shopping-cart mr-1"></i>
+              <span class="d-none d-sm-inline">Carrito</span>
+              <span id="carrito-badge" class="badge badge-danger ml-2"><?= $cantidadCarrito ?></span>
+            </a>
           </div>
         </div>
       </header>

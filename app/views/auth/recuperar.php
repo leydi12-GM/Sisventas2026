@@ -7,6 +7,7 @@
     <title>Recuperar contraseña - SIGI</title>
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <?php
+    $datosSistema = isset($datosSistema) && is_array($datosSistema) ? $datosSistema : [];
     // Favicon
     $ruta_favicon = !empty($datosSistema['favicon'])
         ? BASE_URL . '/images/' . $datosSistema['favicon']
@@ -18,7 +19,7 @@
         : BASE_URL . '/img/logo_completo.png';
 
     // Color de fondo seguro
-    $rawColor = trim($datosSistema['color_correo'] ?? '');
+    $rawColor = trim((string) ($datosSistema['color_correo'] ?? ''));
     if ($rawColor === '' || !preg_match('/^#?[0-9A-Fa-f]{3,8}$/', $rawColor)) {
         $rawColor = '#062758'; // fallback
     }
@@ -53,13 +54,6 @@
         <div class="col-md-6 col-lg-6">
             <div class="card p-4">
                 <div class="text-center">
-                    <?php
-                    if ($datosSistema['logo'] != '') {
-                        $ruta_logo = BASE_URL . '/images/' . $datosSistema['logo'];
-                    } else {
-                        $ruta_logo = BASE_URL . '/img/logo_completo.png';
-                    }
-                    ?>
                     <img src="<?= htmlspecialchars($ruta_logo) ?>" alt="Logo SIGI" class="logo">
                     <h4 class="mb-2"><?= htmlspecialchars($datosSistema['nombre_corto'] ?? 'SIGI') ?></h4>
                     <p class="text-muted mb-4">Sistema de Gestión Institucional</p>
@@ -104,21 +98,7 @@
                             autofocus>
                     </div>
 
-                    <div class="form-group">
-                        <label for="dni">DNI</label>
-                        <input type="text"
-                            name="dni"
-                            id="dni"
-                            class="form-control"
-                            placeholder="Ingrese su DNI"
-                            inputmode="numeric"
-                            pattern="[0-9]{8,12}"
-                            maxlength="12"
-                            required>
-                        <small class="text-muted">Ingrese solo números (no use puntos ni guiones).</small>
-                    </div>
-
-                    <button type="submit" class="btn btn-primary btn-block">Recuperar</button>
+                    <button type="submit" class="btn btn-primary btn-block">Enviar código</button>
                     <a href="<?= BASE_URL ?>/login" class="btn btn-link btn-block">Volver al inicio de sesión</a>
                 </form>
             </div>

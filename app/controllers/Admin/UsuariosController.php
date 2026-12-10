@@ -144,7 +144,20 @@ class UsuariosController extends Controller
         }
     }
 
-    public function eliminar($id){
+    public function eliminar($id = null){
+        if (!is_numeric($id) || (int) $id <= 0) {
+            $_SESSION['flash_error'] = "Usuario inválido.";
+            header('Location: ' . BASE_URL . '/admin/usuarios');
+            exit;
+        }
+
+        $id = (int) $id;
+        if ($id === (int) ($_SESSION['user_id'] ?? 0)) {
+            $_SESSION['flash_error'] = "No puedes eliminar tu propia cuenta mientras tienes la sesión iniciada.";
+            header('Location: ' . BASE_URL . '/admin/usuarios');
+            exit;
+        }
+
         try {
             $eliminar = $this->usuariosModel->eliminar($id);
             
@@ -153,19 +166,48 @@ class UsuariosController extends Controller
             }else{
                 $_SESSION['flash_error'] = "Error al eliminar el usuario.";
             }
-            
         } catch (\PDOException $e) {
-            // Capturamos el error fatal de la base de datos
-            // El código 23000 significa "Violación de restricción de integridad" (llave foránea)
-            if ($e->getCode() == '23000') {
-                $_SESSION['flash_error'] = "No se puede eliminar este usuario porque tiene ventas u otros registros asociados en el sistema.";
-            } else {
-                // Para cualquier otro error de base de datos
-                $_SESSION['flash_error'] = "Error de base de datos al intentar eliminar el usuario.";
-            }
+            $_SESSION['flash_error'] = "Error de base de datos al intentar eliminar el usuario.";
         }
 
         header('Location: ' . BASE_URL . '/admin/usuarios');
+        exit;
+    }
+
+    public function historial()
+    {
+        $usuarios = $this->usuariosModel->buscarInactivos();
+
+        $this->view('admin/usuarios/historial', [
+            'isAdmin'   => true,
+            'usuarios'  => $usuarios,
+            'module'    => 'admin',
+            'pageTitle' => 'Historial de Usuarios'
+        ]);
+        exit;
+    }
+
+    public function restaurar($id = null)
+    {
+        if (!is_numeric($id) || (int) $id <= 0) {
+            $_SESSION['flash_error'] = "Usuario inválido.";
+            header('Location: ' . BASE_URL . '/admin/usuarios/historial');
+            exit;
+        }
+
+        try {
+            $restaurar = $this->usuariosModel->restaurar((int) $id);
+
+            if ($restaurar) {
+                $_SESSION['flash_success'] = "Usuario restaurado correctamente.";
+            } else {
+                $_SESSION['flash_error'] = "Error al restaurar el usuario.";
+            }
+        } catch (\PDOException $e) {
+            $_SESSION['flash_error'] = "Error de base de datos al intentar restaurar el usuario.";
+        }
+
+        header('Location: ' . BASE_URL . '/admin/usuarios/historial');
         exit;
     }
 }

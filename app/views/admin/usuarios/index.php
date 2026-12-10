@@ -2,7 +2,12 @@
 <div class="card p-2">
     <h3>Lista de Usuarios</h3>
     <br>
-    <a href="<?= BASE_URL ?>/admin/usuarios/nuevo" class="btn btn-success col-2"> + Nuevo </a>
+    <div class="d-flex flex-wrap align-items-center mb-2 ml-3">
+        <a href="<?= BASE_URL ?>/admin/usuarios/nuevo" class="btn btn-success mr-2"> + Nuevo </a>
+        <a href="<?= BASE_URL ?>/admin/usuarios/historial" class="btn btn-secondary">
+            <i class="fas fa-history"></i> Historial de Usuarios
+        </a>
+    </div>
     <table class="table-bordered m-3">
         <thead>
             <tr>
@@ -43,6 +48,11 @@
                 </td>
             </tr>
             <?php } ?>
+            <?php if (empty($usuarios)): ?>
+            <tr>
+                <td colspan="8" class="text-center text-muted">No hay usuarios activos registrados.</td>
+            </tr>
+            <?php endif; ?>
         </tbody>
     </table>
 </div>

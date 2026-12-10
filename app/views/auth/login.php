@@ -8,13 +8,12 @@
     <link rel="stylesheet" href="https://stackpath.bootstrapcdn.com/bootstrap/4.5.2/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/5.15.4/css/all.min.css">
     <?php
-    /*if ($datosSistema['favicon'] != '') {
-        $ruta_favicon = BASE_URL . '/images/' . $datosSistema['favicon'];
-    } else {*/
-        $ruta_favicon = BASE_URL . '/img/favicon.ico';
-    /*}*/
+    $datosSistema = isset($datosSistema) && is_array($datosSistema) ? $datosSistema : [];
+    $ruta_favicon = !empty($datosSistema['favicon'])
+        ? BASE_URL . '/images/' . $datosSistema['favicon']
+        : BASE_URL . '/img/favicon.ico';
     ?>
-    <link rel="icon" type="image/x-icon" href="<?= $ruta_favicon ?>">
+    <link rel="icon" type="image/x-icon" href="<?= htmlspecialchars($ruta_favicon) ?>">
     <style>
         body {
 
@@ -41,13 +40,13 @@
 
 ?>
 
-<body style="background-color: <?= $datosSistema['color_correo'] ?>;">
+<body style="background-color: <?= htmlspecialchars($datosSistema['color_correo'] ?? '') ?>;">
     <div class="container d-flex align-items-center justify-content-center login-container">
         <div class="col-md-6 col-lg-6">
             <div class="card p-4">
                 <div class="text-center">
                     <?php
-                    if ($datosSistema['logo'] != '') {
+                    if (!empty($datosSistema['logo'])) {
                         $ruta_logo = BASE_URL . '/images/' . $datosSistema['logo'];
                     } else {
                         $ruta_logo = BASE_URL . '/img/logo_completo.png';
